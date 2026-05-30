@@ -16,7 +16,8 @@ const mini = {
 	artHeight: inchToPt(0.94),
 	nameplateHeight: inchToPt(0.125),
 	margin: mmToPt(10),
-	gap: 0
+	gap: 0,
+	foldOverhang: 2
 };
 
 function fitImage(imageWidth: number, imageHeight: number, boxWidth: number, boxHeight: number) {
@@ -84,28 +85,110 @@ function drawCutLine(page: ReturnType<PDFDocument['addPage']>, x1: number, y1: n
 	});
 }
 
-function drawMiniBox(
+function drawFoldLine(page: ReturnType<PDFDocument['addPage']>, x: number, y: number, width: number) {
+	page.drawLine({
+		start: { x: x - mini.foldOverhang, y },
+		end: { x: x + width + mini.foldOverhang, y },
+		color: rgb(0, 0, 0),
+		thickness: 0.45
+	});
+}
+
+function drawMiniGuides(
 	page: ReturnType<PDFDocument['addPage']>,
-	options: { x: number; y: number; width: number; height: number }
+	options: { x: number; y: number; width: number; height: number; tabHeight: number; faceHeight: number }
 ) {
-	const { x, y, width, height } = options;
+	const { x, y, width, height, tabHeight, faceHeight } = options;
 	drawCutLine(page, x, y, x + width, y);
 	drawCutLine(page, x + width, y, x + width, y + height);
 	drawCutLine(page, x + width, y + height, x, y + height);
 	drawCutLine(page, x, y + height, x, y);
-	page.drawLine({
-		start: { x, y: y + mini.artHeight },
-		end: { x: x + width, y: y + mini.artHeight },
-		color: rgb(0, 0, 0),
-		thickness: 0.45
+	drawFoldLine(page, x, y + tabHeight, width);
+	drawFoldLine(page, x, y + tabHeight + faceHeight, width);
+	drawFoldLine(page, x, y + tabHeight + faceHeight * 2, width);
+}
+
+function drawLowerFace(
+	page: ReturnType<PDFDocument['addPage']>,
+	options: {
+		x: number;
+		faceY: number;
+		image: Awaited<ReturnType<PDFDocument['embedPng']>>;
+		font: Awaited<ReturnType<PDFDocument['embedFont']>>;
+		name: string;
+		showNameplate: boolean;
+	}
+) {
+	const { x, faceY, image, font, name, showNameplate } = options;
+	const fitted = fitImage(image.width, image.height, mini.columnWidth, mini.artHeight);
+	const imageX = x + (mini.columnWidth - fitted.width) / 2;
+	const imageY = faceY + (showNameplate ? mini.nameplateHeight : 0) + (mini.artHeight - fitted.height) / 2;
+
+	page.drawImage(image, { x: imageX, y: imageY, width: fitted.width, height: fitted.height });
+
+	if (showNameplate) {
+		const textSize = 6;
+		const textWidth = font.widthOfTextAtSize(name, textSize);
+		page.drawText(name, {
+			x: x + Math.max((mini.columnWidth - textWidth) / 2, 2),
+			y: faceY + 2.5,
+			size: textSize,
+			font,
+			color: rgb(0, 0, 0),
+			maxWidth: mini.columnWidth - 4
+		});
+	}
+}
+
+function drawUpperFace(
+	page: ReturnType<PDFDocument['addPage']>,
+	options: {
+		x: number;
+		faceY: number;
+		faceHeight: number;
+		image: Awaited<ReturnType<PDFDocument['embedPng']>>;
+		font: Awaited<ReturnType<PDFDocument['embedFont']>>;
+		name: string;
+		showNameplate: boolean;
+	}
+) {
+	const { x, faceY, faceHeight, image, font, name, showNameplate } = options;
+	const fitted = fitImage(image.width, image.height, mini.columnWidth, mini.artHeight);
+	const imageLocalX = (mini.columnWidth - fitted.width) / 2;
+	const imageLocalY = (showNameplate ? mini.nameplateHeight : 0) + (mini.artHeight - fitted.height) / 2;
+
+	page.drawImage(image, {
+		x: x + mini.columnWidth - imageLocalX,
+		y: faceY + faceHeight - imageLocalY,
+		width: fitted.width,
+		height: fitted.height,
+		rotate: degrees(180)
 	});
+
+	if (showNameplate) {
+		const textSize = 6;
+		const textWidth = font.widthOfTextAtSize(name, textSize);
+		const textLocalX = Math.max((mini.columnWidth - textWidth) / 2, 2);
+		const textLocalY = 2.5;
+		page.drawText(name, {
+			x: x + mini.columnWidth - textLocalX,
+			y: faceY + faceHeight - textLocalY,
+			size: textSize,
+			font,
+			color: rgb(0, 0, 0),
+			maxWidth: mini.columnWidth - 4,
+			rotate: degrees(180)
+		});
+	}
 }
 
 export async function buildA4CreatureSheet(entries: PrintEntry[], showNameplates: boolean) {
 	const pdf = await PDFDocument.create();
 	let page = pdf.addPage([mmToPt(210), mmToPt(297)]);
 	const font = await pdf.embedFont(StandardFonts.Helvetica);
-	const cellHeight = mini.artHeight * 2 + (showNameplates ? mini.nameplateHeight : 0);
+	const tabHeight = mini.artHeight / 3;
+	const faceHeight = mini.artHeight + (showNameplates ? mini.nameplateHeight : 0);
+	const cellHeight = tabHeight + faceHeight * 2 + tabHeight;
 	let x = mini.margin;
 	let top = page.getHeight() - mini.margin;
 	const printableRight = page.getWidth() - mini.margin;
@@ -124,42 +207,15 @@ export async function buildA4CreatureSheet(entries: PrintEntry[], showNameplates
 		}
 
 		const y = top - cellHeight;
-		const lowerArtY = y + (showNameplates ? mini.nameplateHeight : 0);
-		const upperArtY = lowerArtY + mini.artHeight;
+		const lowerFaceY = y + tabHeight;
+		const upperFaceY = lowerFaceY + faceHeight;
 
 		const imageBytes = trimLightMargins(await readAssetImage(asset));
 		const image = await pdf.embedPng(imageBytes);
-		const fitted = fitImage(image.width, image.height, mini.columnWidth, mini.artHeight);
-		const imageX = x + (mini.columnWidth - fitted.width) / 2;
-		const lowerImageY = lowerArtY + (mini.artHeight - fitted.height) / 2;
-		const upperImageY = upperArtY + (mini.artHeight - fitted.height) / 2;
+		drawUpperFace(page, { x, faceY: upperFaceY, faceHeight, image, font, name: asset.name, showNameplate: showNameplates });
+		drawLowerFace(page, { x, faceY: lowerFaceY, image, font, name: asset.name, showNameplate: showNameplates });
 
-		page.drawImage(image, {
-			x: imageX + fitted.width,
-			y: upperImageY + fitted.height,
-			width: fitted.width,
-			height: fitted.height,
-			rotate: degrees(180)
-		});
-		page.drawImage(image, {
-			x: imageX,
-			y: lowerImageY,
-			width: fitted.width,
-			height: fitted.height
-		});
-
-		drawMiniBox(page, { x, y, width: mini.columnWidth, height: cellHeight });
-
-		if (showNameplates) {
-			page.drawText(asset.name, {
-				x: x + 2,
-				y: y + 2.5,
-				size: 6,
-				font,
-				color: rgb(0, 0, 0),
-				maxWidth: mini.columnWidth - 4
-			});
-		}
+		drawMiniGuides(page, { x, y, width: mini.columnWidth, height: cellHeight, tabHeight, faceHeight });
 
 		x += mini.columnWidth + mini.gap;
 	}
