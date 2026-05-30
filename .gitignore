@@ -2,6 +2,7 @@ node_modules
 .pnpm-home
 storage
 runtime-models
+runtime-comfyui
 
 # Output
 .output

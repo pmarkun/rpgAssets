@@ -1,42 +1,53 @@
-# sv
+# RPG Assets
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Local-first web app for generating print-and-play RPG creature assets with ComfyUI.
 
-## Creating a project
+## Development
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+Enter the Nix shell:
 
 ```sh
-# recreate this project
-pnpm dlx sv@0.15.3 create --template minimal --types ts --install pnpm .
+nix develop
 ```
 
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Start the SvelteKit app:
 
 ```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+pnpm run dev
 ```
 
-## Building
+## ComfyUI
 
-To create a production version of your app:
+The dev shell provides `rpgassets-comfyui`. On first run it:
+
+- clones ComfyUI into `runtime-comfyui/ComfyUI`
+- creates `runtime-comfyui/venv`
+- installs ComfyUI Python dependencies with `uv`
+- links local checkpoints from `runtime-models/checkpoints/`
+- starts ComfyUI at `http://127.0.0.1:8188`
+
+Run it in a second terminal:
 
 ```sh
-npm run build
+nix develop
+rpgassets-comfyui
 ```
 
-You can preview the production build with `npm run preview`.
+The default checkpoint expected by the app is:
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+```sh
+runtime-models/checkpoints/dreamshaper-8.safetensors
+```
+
+Override defaults if needed:
+
+```sh
+COMFYUI_URL=http://127.0.0.1:8188 COMFYUI_CHECKPOINT=other-model.safetensors pnpm run dev
+```
+
+## Verification
+
+```sh
+pnpm run check
+pnpm run build
+```
