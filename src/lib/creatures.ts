@@ -42,52 +42,52 @@ export const creatureFormats: Record<CreatureFormat, { label: string }> = {
 
 export const stylePresets: StylePreset[] = [
 	{
-		id: 'old-school-ink',
-		name: 'Old School Ink',
+		id: 'dnd-fantasy',
+		name: 'D&D Fantasy',
 		basePrompt:
-			'black ink fantasy bestiary illustration, full body, front-facing, standing pose, centered single creature, clean silhouette, white background, paper miniature art, no base, no pedestal, no border',
+			'Dungeons and Dragons inspired fantasy monster illustration, heroic tabletop RPG bestiary art, full body, front-facing, standing pose, centered single creature, readable silhouette, white background, paper miniature art, no base, no pedestal, no border',
 		negativePrompt:
-			'blurry, low quality, cropped, text, watermark, signature, frame, background scenery, multiple creatures, photorealistic, circular token, pedestal, base, shadow platform',
-		width: 512,
-		height: 768,
-		steps: 22,
-		cfg: 7
-	},
-	{
-		id: 'dark-fantasy-mini',
-		name: 'Dark Fantasy Mini',
-		basePrompt:
-			'dark fantasy paper miniature art, full body, front-facing, standing pose, centered single creature, readable silhouette, plain white background, no base, no border',
-		negativePrompt:
-			'blurry, low quality, cropped, text, watermark, signature, complex background, multiple creatures, UI, border, circular token, pedestal, base, shadow platform',
+			'blurry, low quality, cropped, text, watermark, signature, frame, background scenery, multiple creatures, circular token, pedestal, base, shadow platform, nameplate, UI',
 		width: 512,
 		height: 768,
 		steps: 24,
 		cfg: 7.5
 	},
 	{
-		id: 'watercolor-bestiary',
-		name: 'Watercolor Bestiary',
+		id: 'kawaii',
+		name: 'Kawaii',
 		basePrompt:
-			'watercolor fantasy bestiary creature, full body, front-facing, standing pose, centered single creature, soft paper texture, readable silhouette, white background, paper miniature art, no base',
+			'kawaii chibi fantasy creature, cute rounded shapes, colorful sticker-like paper miniature art, full body, front-facing, standing pose, centered single character, clean white background, no base, no pedestal, no border',
 		negativePrompt:
-			'blurry, low quality, cropped, text, watermark, signature, heavy background, multiple creatures, harsh digital render, circular token, pedestal, base, shadow platform',
+			'blurry, low quality, cropped, text, watermark, signature, complex background, multiple creatures, realistic horror, circular token, pedestal, base, shadow platform, nameplate, UI',
 		width: 512,
 		height: 768,
 		steps: 22,
-		cfg: 6.5
+		cfg: 7
 	},
 	{
-		id: 'paper-miniature',
-		name: 'Paper Miniature',
+		id: 'sci-fi',
+		name: 'Sci-Fi',
 		basePrompt:
-			'front-facing paper miniature creature art, full body, standing pose, centered single creature, clean cutout silhouette, bright readable colors, white background, no base, no border',
+			'science fiction tabletop miniature character, alien creature or armored robot, clean concept art, full body, front-facing, standing pose, centered single character, white background, paper miniature art, no base, no pedestal, no border',
 		negativePrompt:
-			'blurry, low quality, cropped, text, watermark, signature, complex background, multiple creatures, side view, top-down view, circular token, pedestal, base, shadow platform',
+			'blurry, low quality, cropped, text, watermark, signature, starship background, multiple creatures, circular token, pedestal, base, shadow platform, nameplate, UI',
 		width: 512,
 		height: 768,
 		steps: 24,
-		cfg: 7
+		cfg: 7.5
+	},
+	{
+		id: 'pixel-art',
+		name: 'Pixel Art',
+		basePrompt:
+			'pixel art RPG monster sprite, 16-bit video game style, full body, front-facing, standing pose, centered single creature, crisp pixel edges, limited palette, white background, paper miniature art, no base, no pedestal, no border',
+		negativePrompt:
+			'blurry, anti-aliased smooth painting, low quality, cropped, text, watermark, signature, background tiles, multiple creatures, circular token, pedestal, base, shadow platform, nameplate, UI',
+		width: 512,
+		height: 768,
+		steps: 20,
+		cfg: 8
 	}
 ];
 

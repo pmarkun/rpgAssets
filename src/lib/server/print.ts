@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
+import { PNG } from 'pngjs';
 import type { CreatureAsset } from '$lib/creatures';
 import { readAssetImage } from './storage';
 
@@ -14,13 +15,63 @@ const mini = {
 	columnWidth: inchToPt(0.85),
 	artHeight: inchToPt(0.94),
 	nameplateHeight: inchToPt(0.125),
-	margin: mmToPt(7),
-	gap: mmToPt(1.5)
+	margin: mmToPt(10),
+	gap: 0
 };
 
 function fitImage(imageWidth: number, imageHeight: number, boxWidth: number, boxHeight: number) {
-	const scale = Math.min((boxWidth * 0.92) / imageWidth, (boxHeight * 0.92) / imageHeight);
+	const scale = Math.min((boxWidth * 0.98) / imageWidth, (boxHeight * 0.98) / imageHeight);
 	return { width: imageWidth * scale, height: imageHeight * scale };
+}
+
+function isBackgroundPixel(data: Buffer, index: number) {
+	const alpha = data[index + 3];
+	const red = data[index];
+	const green = data[index + 1];
+	const blue = data[index + 2];
+	return alpha < 16 || (red > 238 && green > 238 && blue > 238);
+}
+
+function trimLightMargins(imageBytes: Buffer) {
+	const source = PNG.sync.read(imageBytes);
+	let minX = source.width;
+	let minY = source.height;
+	let maxX = -1;
+	let maxY = -1;
+
+	for (let y = 0; y < source.height; y += 1) {
+		for (let x = 0; x < source.width; x += 1) {
+			const index = (source.width * y + x) << 2;
+			if (!isBackgroundPixel(source.data, index)) {
+				minX = Math.min(minX, x);
+				minY = Math.min(minY, y);
+				maxX = Math.max(maxX, x);
+				maxY = Math.max(maxY, y);
+			}
+		}
+	}
+
+	if (maxX < minX || maxY < minY) return imageBytes;
+
+	const padding = 8;
+	minX = Math.max(minX - padding, 0);
+	minY = Math.max(minY - padding, 0);
+	maxX = Math.min(maxX + padding, source.width - 1);
+	maxY = Math.min(maxY + padding, source.height - 1);
+
+	const width = maxX - minX + 1;
+	const height = maxY - minY + 1;
+	const trimmed = new PNG({ width, height, colorType: 6 });
+
+	for (let y = 0; y < height; y += 1) {
+		for (let x = 0; x < width; x += 1) {
+			const sourceIndex = (source.width * (minY + y) + minX + x) << 2;
+			const targetIndex = (width * y + x) << 2;
+			source.data.copy(trimmed.data, targetIndex, sourceIndex, sourceIndex + 4);
+		}
+	}
+
+	return PNG.sync.write(trimmed);
 }
 
 function drawCutLine(page: ReturnType<PDFDocument['addPage']>, x1: number, y1: number, x2: number, y2: number) {
@@ -76,7 +127,7 @@ export async function buildA4CreatureSheet(entries: PrintEntry[], showNameplates
 		const lowerArtY = y + (showNameplates ? mini.nameplateHeight : 0);
 		const upperArtY = lowerArtY + mini.artHeight;
 
-		const imageBytes = await readAssetImage(asset);
+		const imageBytes = trimLightMargins(await readAssetImage(asset));
 		const image = await pdf.embedPng(imageBytes);
 		const fitted = fitImage(image.width, image.height, mini.columnWidth, mini.artHeight);
 		const imageX = x + (mini.columnWidth - fitted.width) / 2;
