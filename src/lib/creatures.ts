@@ -40,7 +40,7 @@ export const creatureFormats: Record<CreatureFormat, { label: string }> = {
 	'paper-mini': { label: 'Paper mini tradicional' }
 };
 
-export const stylePresets: StylePreset[] = [
+export const defaultStylePresets: StylePreset[] = [
 	{
 		id: 'dnd-fantasy',
 		name: 'D&D Fantasy',
@@ -92,8 +92,10 @@ export const stylePresets: StylePreset[] = [
 ];
 
 export function getStylePreset(id: string) {
-	return stylePresets.find((preset) => preset.id === id) ?? stylePresets[0];
+	return defaultStylePresets.find((preset) => preset.id === id) ?? defaultStylePresets[0];
 }
+
+export const stylePresets = defaultStylePresets;
 
 export function buildCreaturePrompt(description: string, preset: StylePreset, _format: CreatureFormat) {
 	return `${description}, single creature only, full body visible from head to feet, front view, symmetrical standing pose, white background, ${preset.basePrompt}`;

@@ -1,13 +1,18 @@
 import { fail } from '@sveltejs/kit';
-import { buildCreaturePrompt, getStylePreset, stylePresets, type CreatureFormat, type CreatureSize } from '$lib/creatures';
+import { buildCreaturePrompt, type CreatureFormat, type CreatureSize } from '$lib/creatures';
 import { generateCreatureImage } from '$lib/server/comfyui';
+import { getStylePreset, listStylePresets, loadSettings } from '$lib/server/settings';
 import { assetImagePath, deleteAsset, listAssets, saveAsset } from '$lib/server/storage';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async () => ({
-	assets: await listAssets(),
-	stylePresets
-});
+export const load: PageServerLoad = async () => {
+	const settings = await loadSettings();
+	return {
+		assets: await listAssets(),
+		stylePresets: await listStylePresets(),
+		settings
+	};
+};
 
 export const actions: Actions = {
 	generate: async ({ request }) => {
@@ -16,7 +21,8 @@ export const actions: Actions = {
 		const description = String(data.get('description') ?? '').trim();
 		const size = String(data.get('size') ?? 'medium') as CreatureSize;
 		const format = String(data.get('format') ?? 'paper-mini') as CreatureFormat;
-		const stylePresetId = String(data.get('stylePresetId') ?? stylePresets[0].id);
+		const settings = await loadSettings();
+		const stylePresetId = String(data.get('stylePresetId') ?? settings.defaultStyleId);
 		const seedInput = String(data.get('seed') ?? '').trim();
 		const seed = seedInput ? Number(seedInput) : Math.floor(Math.random() * 2_147_483_647);
 
@@ -27,11 +33,11 @@ export const actions: Actions = {
 			return fail(400, { error: 'Seed precisa ser um inteiro positivo.' });
 		}
 
-		const preset = getStylePreset(stylePresetId);
+		const preset = await getStylePreset(stylePresetId);
 		const prompt = buildCreaturePrompt(description, preset, format);
 
 		try {
-			const image = await generateCreatureImage(prompt, preset.negativePrompt, preset, seed);
+			const image = await generateCreatureImage(prompt, preset.negativePrompt, preset, seed, settings.checkpoint);
 			const id = crypto.randomUUID();
 			await saveAsset(
 				{

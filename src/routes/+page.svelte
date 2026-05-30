@@ -27,6 +27,7 @@
 				verso rotacionado, quantidade e linhas de corte.
 			</p>
 		</div>
+		<a class="settings-link" href="/settings">Configurar modelo e estilos</a>
 	</section>
 
 	<section class="grid">
@@ -74,7 +75,7 @@
 				Estilo
 				<select name="stylePresetId">
 					{#each data.stylePresets as preset}
-						<option value={preset.id}>{preset.name}</option>
+						<option value={preset.id} selected={preset.id === data.settings.defaultStyleId}>{preset.name}</option>
 					{/each}
 				</select>
 			</label>
@@ -85,6 +86,7 @@
 			</label>
 
 			<button>Gerar no ComfyUI</button>
+			<p class="hint">Modelo: {data.settings.checkpoint}</p>
 			<p class="hint">O ComfyUI gera apenas a arte frontal. A folha imprimivel e montada pelo app.</p>
 		</form>
 
@@ -242,6 +244,7 @@
 	}
 
 	button,
+	.settings-link,
 	.print {
 		display: inline-flex;
 		justify-content: center;
@@ -258,6 +261,10 @@
 
 	button {
 		width: 100%;
+	}
+
+	.settings-link {
+		white-space: nowrap;
 	}
 
 	.danger {

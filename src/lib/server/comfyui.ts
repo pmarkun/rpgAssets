@@ -9,9 +9,7 @@ type HistoryResponse = Record<
 >;
 
 const comfyUrl = process.env.COMFYUI_URL ?? 'http://127.0.0.1:8188';
-const checkpoint = process.env.COMFYUI_CHECKPOINT ?? 'dreamshaper-8.safetensors';
-
-function workflow(prompt: string, negativePrompt: string, preset: StylePreset, seed: number) {
+function workflow(prompt: string, negativePrompt: string, preset: StylePreset, seed: number, checkpoint: string) {
 	return {
 		'3': {
 			class_type: 'KSampler',
@@ -59,11 +57,11 @@ async function sleep(ms: number) {
 	await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function generateCreatureImage(prompt: string, negativePrompt: string, preset: StylePreset, seed: number) {
+export async function generateCreatureImage(prompt: string, negativePrompt: string, preset: StylePreset, seed: number, checkpoint: string) {
 	const queueResponse = await fetch(`${comfyUrl}/prompt`, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify({ prompt: workflow(prompt, negativePrompt, preset, seed) })
+		body: JSON.stringify({ prompt: workflow(prompt, negativePrompt, preset, seed, checkpoint) })
 	});
 
 	if (!queueResponse.ok) {
