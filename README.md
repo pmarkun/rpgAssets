@@ -24,6 +24,7 @@ The dev shell provides `rpgassets-comfyui`. On first run it:
 - creates `runtime-comfyui/venv`
 - installs ComfyUI Python dependencies with `uv`
 - links local checkpoints from `runtime-models/checkpoints/`
+- links local LoRAs from `runtime-models/loras/`
 - starts ComfyUI at `http://127.0.0.1:8188`
 
 Run it in a second terminal:
@@ -46,6 +47,12 @@ The default checkpoint expected by the app is:
 
 ```sh
 runtime-models/checkpoints/dreamshaper-8.safetensors
+```
+
+Downloaded LoRAs should live in:
+
+```sh
+runtime-models/loras/
 ```
 
 Override defaults if needed:

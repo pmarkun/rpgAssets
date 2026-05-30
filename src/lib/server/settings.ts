@@ -20,6 +20,10 @@ const checkpointsDirs = [
 	path.join(process.cwd(), 'runtime-models', 'checkpoints'),
 	path.join(process.cwd(), 'runtime-comfyui', 'ComfyUI', 'models', 'checkpoints')
 ];
+const loraDirs = [
+	path.join(process.cwd(), 'runtime-models', 'loras'),
+	path.join(process.cwd(), 'runtime-comfyui', 'ComfyUI', 'models', 'loras')
+];
 
 export const defaultSettings: AppSettings = {
 	comfyUrl: process.env.COMFYUI_URL ?? 'http://127.0.0.1:8188',
@@ -42,7 +46,11 @@ async function ensureSettingsStorage() {
 export async function listStylePresets(): Promise<StylePreset[]> {
 	await ensureSettingsStorage();
 	const styles = JSON.parse(await readFile(stylesPath, 'utf8')) as StylePreset[];
-	return styles.length > 0 ? styles : defaultStylePresets;
+	const merged = new Map(defaultStylePresets.map((style) => [style.id, style]));
+	for (const style of styles) {
+		merged.set(style.id, style);
+	}
+	return [...merged.values()];
 }
 
 export async function saveStylePresets(styles: StylePreset[]) {
@@ -67,8 +75,16 @@ export async function saveSettings(settings: AppSettings) {
 }
 
 export async function listCheckpoints() {
+	return listModelFiles(checkpointsDirs);
+}
+
+export async function listLoras() {
+	return listModelFiles(loraDirs);
+}
+
+async function listModelFiles(dirs: string[]) {
 	const found = new Set<string>();
-	for (const dir of checkpointsDirs) {
+	for (const dir of dirs) {
 		if (!existsSync(dir)) continue;
 		const entries = await readdir(dir, { withFileTypes: true });
 		for (const entry of entries) {
@@ -99,7 +115,9 @@ export function parseStylePreset(data: FormData): StylePreset {
 		width: Number(data.get('width') ?? 512),
 		height: Number(data.get('height') ?? 768),
 		steps: Number(data.get('steps') ?? 24),
-		cfg: Number(data.get('cfg') ?? 7)
+		cfg: Number(data.get('cfg') ?? 7),
+		loraName: String(data.get('loraName') ?? '').trim() || undefined,
+		loraStrength: Number(data.get('loraStrength') ?? 0.8)
 	};
 }
 
@@ -114,6 +132,7 @@ export function validStylePreset(style: StylePreset) {
 		style.width >= 256 &&
 		style.height >= 256 &&
 		style.steps >= 1 &&
-		style.cfg > 0
+		style.cfg > 0 &&
+		(style.loraName === undefined || (style.loraStrength !== undefined && style.loraStrength >= 0 && style.loraStrength <= 2))
 	);
 }

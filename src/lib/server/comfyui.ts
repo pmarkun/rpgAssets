@@ -9,6 +9,7 @@ type HistoryResponse = Record<
 >;
 
 function workflow(prompt: string, negativePrompt: string, preset: StylePreset, seed: number, checkpoint: string) {
+	const usesLora = Boolean(preset.loraName);
 	return {
 		'3': {
 			class_type: 'KSampler',
@@ -19,7 +20,7 @@ function workflow(prompt: string, negativePrompt: string, preset: StylePreset, s
 				sampler_name: 'euler',
 				scheduler: 'normal',
 				denoise: 1,
-				model: ['4', 0],
+				model: [usesLora ? '10' : '4', 0],
 				positive: ['6', 0],
 				negative: ['7', 0],
 				latent_image: ['5', 0]
@@ -35,11 +36,11 @@ function workflow(prompt: string, negativePrompt: string, preset: StylePreset, s
 		},
 		'6': {
 			class_type: 'CLIPTextEncode',
-			inputs: { text: prompt, clip: ['4', 1] }
+			inputs: { text: prompt, clip: [usesLora ? '10' : '4', 1] }
 		},
 		'7': {
 			class_type: 'CLIPTextEncode',
-			inputs: { text: negativePrompt, clip: ['4', 1] }
+			inputs: { text: negativePrompt, clip: [usesLora ? '10' : '4', 1] }
 		},
 		'8': {
 			class_type: 'VAEDecode',
@@ -48,7 +49,21 @@ function workflow(prompt: string, negativePrompt: string, preset: StylePreset, s
 		'9': {
 			class_type: 'SaveImage',
 			inputs: { filename_prefix: 'rpgassets_creature', images: ['8', 0] }
-		}
+		},
+		...(usesLora
+			? {
+					'10': {
+						class_type: 'LoraLoader',
+						inputs: {
+							model: ['4', 0],
+							clip: ['4', 1],
+							lora_name: preset.loraName,
+							strength_model: preset.loraStrength ?? 0.8,
+							strength_clip: preset.loraStrength ?? 0.8
+						}
+					}
+				}
+			: {})
 	};
 }
 

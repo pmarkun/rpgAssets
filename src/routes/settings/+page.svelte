@@ -97,8 +97,24 @@
 						<label>Steps<input name="steps" type="number" value="24" min="1" required /></label>
 						<label>CFG<input name="cfg" type="number" value="7" min="1" step="0.5" required /></label>
 					</div>
+					<div class="lora-fields">
+						<label>
+							LoRA opcional
+							<input list="lora-list" name="loraName" placeholder="Nenhum" />
+						</label>
+						<label>
+							Forca
+							<input name="loraStrength" type="number" value="0.8" min="0" max="2" step="0.05" />
+						</label>
+					</div>
 					<button>Adicionar estilo</button>
 				</form>
+
+				<datalist id="lora-list">
+					{#each data.loras as lora}
+						<option value={lora}></option>
+					{/each}
+				</datalist>
 
 				{#each data.styles as style}
 					<form class="style-card" method="POST" action="?/saveStyle">
@@ -112,6 +128,16 @@
 							<label>Altura<input name="height" type="number" value={style.height} min="256" step="64" required /></label>
 							<label>Steps<input name="steps" type="number" value={style.steps} min="1" required /></label>
 							<label>CFG<input name="cfg" type="number" value={style.cfg} min="1" step="0.5" required /></label>
+						</div>
+						<div class="lora-fields">
+							<label>
+								LoRA opcional
+								<input list="lora-list" name="loraName" value={style.loraName ?? ''} placeholder="Nenhum" />
+							</label>
+							<label>
+								Forca
+								<input name="loraStrength" type="number" value={style.loraStrength ?? 0.8} min="0" max="2" step="0.05" />
+							</label>
 						</div>
 						<div class="actions">
 							<button>Salvar</button>
@@ -285,6 +311,12 @@
 	.numbers {
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
+		gap: 8px;
+	}
+
+	.lora-fields {
+		display: grid;
+		grid-template-columns: 1fr 90px;
 		gap: 8px;
 	}
 

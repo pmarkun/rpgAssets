@@ -28,8 +28,9 @@
           COMFY_ROOT="$PWD/runtime-comfyui/ComfyUI"
           VENV="$PWD/runtime-comfyui/venv"
           MODEL_DIR="$PWD/runtime-models/checkpoints"
+          LORA_DIR="$PWD/runtime-models/loras"
 
-          mkdir -p "$PWD/runtime-comfyui" "$MODEL_DIR"
+          mkdir -p "$PWD/runtime-comfyui" "$MODEL_DIR" "$LORA_DIR"
 
           if [ ! -d "$COMFY_ROOT/.git" ]; then
             git clone --depth 1 https://github.com/comfyanonymous/ComfyUI.git "$COMFY_ROOT"
@@ -39,6 +40,13 @@
           for model in "$MODEL_DIR"/*.safetensors "$MODEL_DIR"/*.ckpt; do
             if [ -f "$model" ]; then
               ln -sf "$model" "$COMFY_ROOT/models/checkpoints/$(basename "$model")"
+            fi
+          done
+
+          mkdir -p "$COMFY_ROOT/models/loras"
+          for lora in "$LORA_DIR"/*.safetensors "$LORA_DIR"/*.ckpt; do
+            if [ -f "$lora" ]; then
+              ln -sf "$lora" "$COMFY_ROOT/models/loras/$(basename "$lora")"
             fi
           done
 

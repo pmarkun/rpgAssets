@@ -10,6 +10,8 @@ export type StylePreset = {
 	height: number;
 	steps: number;
 	cfg: number;
+	loraName?: string;
+	loraStrength?: number;
 };
 
 export type CreatureAsset = {
@@ -41,6 +43,20 @@ export const creatureFormats: Record<CreatureFormat, { label: string }> = {
 };
 
 export const defaultStylePresets: StylePreset[] = [
+	{
+		id: 'printableheroes-paper-mini',
+		name: 'PrintableHeroes Paper Mini',
+		basePrompt:
+			'papermini, printableheroes, a character portrait of the creature, fantasy art, standing on plain ground, by Brom, white background, full body, centered single creature',
+		negativePrompt:
+			'gradient background, gray background, colorful background, patterned background, sepia background, oversaturated, low quality, worst quality, cropped, token, circle frame, multiple creatures',
+		width: 512,
+		height: 512,
+		steps: 20,
+		cfg: 7,
+		loraName: 'printableheroes-paperminis-v1-3.safetensors',
+		loraStrength: 0.8
+	},
 	{
 		id: 'dnd-fantasy',
 		name: 'D&D Fantasy',
@@ -98,5 +114,5 @@ export function getStylePreset(id: string) {
 export const stylePresets = defaultStylePresets;
 
 export function buildCreaturePrompt(description: string, preset: StylePreset, _format: CreatureFormat) {
-	return `${description}, single creature only, full body visible from head to feet, front view, symmetrical standing pose, white background, ${preset.basePrompt}`;
+	return `${preset.basePrompt}, ${description}, single creature only, full body visible from head to feet, front view, symmetrical standing pose, white background`;
 }

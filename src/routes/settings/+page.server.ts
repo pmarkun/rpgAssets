@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import {
 	listCheckpoints,
+	listLoras,
 	listStylePresets,
 	loadSettings,
 	parseStylePreset,
@@ -15,7 +16,8 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = async () => ({
 	settings: await loadSettings(),
 	styles: await listStylePresets(),
-	checkpoints: await listCheckpoints()
+	checkpoints: await listCheckpoints(),
+	loras: await listLoras()
 });
 
 export const actions: Actions = {
