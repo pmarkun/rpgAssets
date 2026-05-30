@@ -18,8 +18,8 @@
 	<header class="hero">
 		<div>
 			<p class="eyebrow">Configuracoes</p>
-			<h1>Modelo e estilos</h1>
-			<p>Escolha o checkpoint do ComfyUI e mantenha presets de estilo editaveis.</p>
+			<h1>Modelo e LoRA</h1>
+			<p>Escolha o checkpoint SD 1.5, a LoRA PrintableHeroes e os parametros do launcher.</p>
 		</div>
 		<a class="back" href="/">Voltar para galeria</a>
 	</header>
@@ -46,13 +46,20 @@
 				</datalist>
 			</label>
 
+
 			<label>
-				Estilo padrao
-				<select name="defaultStyleId">
-					{#each data.styles as style}
-						<option value={style.id} selected={style.id === data.settings.defaultStyleId}>{style.name}</option>
+				LoRA
+				<input list="lora-list" name="loraName" value={data.settings.loraName} placeholder="Nenhuma" />
+				<datalist id="lora-list">
+					{#each data.loras as lora}
+						<option value={lora}></option>
 					{/each}
-				</select>
+				</datalist>
+			</label>
+
+			<label>
+				Forca da LoRA
+				<input name="loraStrength" type="number" value={data.settings.loraStrength} min="0" max="2" step="0.05" required />
 			</label>
 
 			<label>
@@ -77,79 +84,6 @@
 				<p>O ComfyUI normalmente mantem o checkpoint em cache enquanto o servidor esta rodando, salvo pressao de memoria.</p>
 			</div>
 		</form>
-
-		<section class="styles">
-			<div class="styles-head">
-				<h2>Estilos</h2>
-				<p>{data.styles.length} presets</p>
-			</div>
-
-			<div class="style-grid">
-				<form class="style-card new" method="POST" action="?/saveStyle">
-					<h3>Novo estilo</h3>
-					<input type="hidden" name="id" />
-					<input type="hidden" name="promptMode" value="generic" />
-					<label>Nome<input name="name" placeholder="Dark Fairy Tale" required /></label>
-					<label>Prompt base<textarea name="basePrompt" required></textarea></label>
-					<label>Negative prompt<textarea name="negativePrompt" required></textarea></label>
-					<div class="numbers">
-						<label>Largura<input name="width" type="number" value="512" min="256" step="64" required /></label>
-						<label>Altura<input name="height" type="number" value="768" min="256" step="64" required /></label>
-						<label>Steps<input name="steps" type="number" value="24" min="1" required /></label>
-						<label>CFG<input name="cfg" type="number" value="7" min="1" step="0.5" required /></label>
-					</div>
-					<div class="lora-fields">
-						<label>
-							LoRA opcional
-							<input list="lora-list" name="loraName" placeholder="Nenhum" />
-						</label>
-						<label>
-							Forca
-							<input name="loraStrength" type="number" value="0.8" min="0" max="2" step="0.05" />
-						</label>
-					</div>
-					<button>Adicionar estilo</button>
-				</form>
-
-				<datalist id="lora-list">
-					{#each data.loras as lora}
-						<option value={lora}></option>
-					{/each}
-				</datalist>
-
-				{#each data.styles as style}
-					<form class="style-card" method="POST" action="?/saveStyle">
-						<h3>{style.name}</h3>
-						<input type="hidden" name="id" value={style.id} />
-						<input type="hidden" name="promptMode" value={style.promptMode ?? 'generic'} />
-						<label>Nome<input name="name" value={style.name} required /></label>
-						<label>Prompt base<textarea name="basePrompt" required>{style.basePrompt}</textarea></label>
-						<label>Negative prompt<textarea name="negativePrompt" required>{style.negativePrompt}</textarea></label>
-						<div class="numbers">
-							<label>Largura<input name="width" type="number" value={style.width} min="256" step="64" required /></label>
-							<label>Altura<input name="height" type="number" value={style.height} min="256" step="64" required /></label>
-							<label>Steps<input name="steps" type="number" value={style.steps} min="1" required /></label>
-							<label>CFG<input name="cfg" type="number" value={style.cfg} min="1" step="0.5" required /></label>
-						</div>
-						<div class="lora-fields">
-							<label>
-								LoRA opcional
-								<input list="lora-list" name="loraName" value={style.loraName ?? ''} placeholder="Nenhum" />
-							</label>
-							<label>
-								Forca
-								<input name="loraStrength" type="number" value={style.loraStrength ?? 0.8} min="0" max="2" step="0.05" />
-							</label>
-						</div>
-						<div class="actions">
-							<button>Salvar</button>
-							<button formaction="?/duplicateStyle">Duplicar</button>
-							<button class="danger" formaction="?/deleteStyle">Apagar</button>
-						</div>
-					</form>
-				{/each}
-			</div>
-		</section>
 	</section>
 </main>
 
@@ -169,7 +103,6 @@
 
 	.hero,
 	.panel,
-	.style-card,
 	.error {
 		border: 1px solid #d6c3a5;
 		box-shadow: 0 18px 60px rgb(57 35 19 / 0.09);
@@ -197,7 +130,6 @@
 
 	h1,
 	h2,
-	h3,
 	p {
 		margin-top: 0;
 	}
@@ -210,14 +142,10 @@
 	}
 
 	.layout {
-		display: grid;
-		grid-template-columns: 360px 1fr;
-		gap: 24px;
-		align-items: start;
+		max-width: 520px;
 	}
 
 	.panel,
-	.style-card,
 	.error {
 		border-radius: 22px;
 		padding: 22px;
@@ -236,8 +164,7 @@
 	}
 
 	input,
-	select,
-	textarea {
+	select {
 		box-sizing: border-box;
 		width: 100%;
 		border: 1px solid #cdb892;
@@ -245,11 +172,6 @@
 		padding: 10px 12px;
 		font: inherit;
 		background: #fffdf7;
-	}
-
-	textarea {
-		min-height: 110px;
-		resize: vertical;
 	}
 
 	button,
@@ -290,46 +212,6 @@
 		border-radius: 10px;
 		background: #f3e3c9;
 		word-break: break-word;
-	}
-
-	.styles-head {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 16px;
-		margin-bottom: 16px;
-	}
-
-	.style-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-		gap: 18px;
-	}
-
-	.new {
-		background: #fff5df;
-	}
-
-	.numbers {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 8px;
-	}
-
-	.lora-fields {
-		display: grid;
-		grid-template-columns: 1fr 90px;
-		gap: 8px;
-	}
-
-	.actions {
-		display: grid;
-		grid-template-columns: 1fr 1fr 1fr;
-		gap: 8px;
-	}
-
-	.danger {
-		background: #56352d;
 	}
 
 	.error {

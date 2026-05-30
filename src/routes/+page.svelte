@@ -110,21 +110,12 @@
 			</div>
 
 			<label>
-				Estilo
-				<select name="stylePresetId">
-					{#each data.stylePresets as preset}
-						<option value={preset.id} selected={preset.id === data.settings.defaultStyleId}>{preset.name}</option>
-					{/each}
-				</select>
-			</label>
-
-			<label>
 				Seed opcional
 				<input name="seed" inputmode="numeric" placeholder="Aleatoria se vazio" />
 			</label>
 
 			<button>Gerar no ComfyUI</button>
-			<p class="hint">Modelo: {data.settings.checkpoint}</p>
+			<p class="hint">Modelo: {data.settings.checkpoint} · LoRA: {data.settings.loraName || 'nenhuma'}</p>
 			<p class="hint">O ComfyUI gera apenas a arte frontal. A folha imprimivel e montada pelo app.</p>
 		</form>
 

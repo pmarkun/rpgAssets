@@ -46,19 +46,19 @@ RPGASSETS_COMFY_ARGS="--highvram" rpgassets-comfyui
 The default checkpoint expected by the app is:
 
 ```sh
-runtime-models/checkpoints/dreamshaper-8.safetensors
+runtime-models/checkpoints/v1-5-pruned-emaonly.safetensors
 ```
 
-Downloaded LoRAs should live in:
+The default LoRA expected by the app is:
 
 ```sh
-runtime-models/loras/
+runtime-models/loras/printableheroes-paperminis-v1-3.safetensors
 ```
 
 Override defaults if needed:
 
 ```sh
-COMFYUI_URL=http://127.0.0.1:8188 COMFYUI_CHECKPOINT=other-model.safetensors pnpm run dev
+COMFYUI_URL=http://127.0.0.1:8188 COMFYUI_CHECKPOINT=other-model.safetensors COMFYUI_LORA=other-lora.safetensors pnpm run dev
 ```
 
 ## Verification
