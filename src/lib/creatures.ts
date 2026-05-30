@@ -1,5 +1,5 @@
 export type CreatureSize = 'small' | 'medium' | 'large' | 'huge';
-export type CreatureFormat = 'round-token' | 'standee';
+export type CreatureFormat = 'paper-mini';
 
 export type StylePreset = {
 	id: string;
@@ -30,15 +30,14 @@ export type CreatureAsset = {
 };
 
 export const creatureSizes: Record<CreatureSize, { label: string; printMm: number }> = {
-	small: { label: 'Pequena', printMm: 20 },
-	medium: { label: 'Media', printMm: 25 },
-	large: { label: 'Grande', printMm: 50 },
-	huge: { label: 'Enorme', printMm: 75 }
+	small: { label: 'Pequena', printMm: 21.59 },
+	medium: { label: 'Media', printMm: 21.59 },
+	large: { label: 'Grande', printMm: 43.18 },
+	huge: { label: 'Enorme', printMm: 64.77 }
 };
 
 export const creatureFormats: Record<CreatureFormat, { label: string }> = {
-	'round-token': { label: 'Token circular' },
-	standee: { label: 'Standee' }
+	'paper-mini': { label: 'Paper mini tradicional' }
 };
 
 export const stylePresets: StylePreset[] = [
@@ -46,23 +45,23 @@ export const stylePresets: StylePreset[] = [
 		id: 'old-school-ink',
 		name: 'Old School Ink',
 		basePrompt:
-			'black ink fantasy bestiary illustration, clean silhouette, white background, printable tabletop RPG asset, consistent old school line art style',
+			'black ink fantasy bestiary illustration, full body, front-facing, standing pose, centered single creature, clean silhouette, white background, paper miniature art, no base, no pedestal, no border',
 		negativePrompt:
-			'blurry, low quality, cropped, text, watermark, signature, frame, background scenery, multiple creatures, photorealistic',
-		width: 640,
-		height: 640,
+			'blurry, low quality, cropped, text, watermark, signature, frame, background scenery, multiple creatures, photorealistic, circular token, pedestal, base, shadow platform',
+		width: 512,
+		height: 768,
 		steps: 22,
 		cfg: 7
 	},
 	{
-		id: 'dark-fantasy-token',
-		name: 'Dark Fantasy Token',
+		id: 'dark-fantasy-mini',
+		name: 'Dark Fantasy Mini',
 		basePrompt:
-			'dark fantasy creature token art, centered full body, dramatic painterly rendering, transparent-feeling plain background, printable tabletop RPG asset',
+			'dark fantasy paper miniature art, full body, front-facing, standing pose, centered single creature, readable silhouette, plain white background, no base, no border',
 		negativePrompt:
-			'blurry, low quality, cropped, text, watermark, signature, complex background, multiple creatures, UI, border',
-		width: 640,
-		height: 640,
+			'blurry, low quality, cropped, text, watermark, signature, complex background, multiple creatures, UI, border, circular token, pedestal, base, shadow platform',
+		width: 512,
+		height: 768,
 		steps: 24,
 		cfg: 7.5
 	},
@@ -70,11 +69,11 @@ export const stylePresets: StylePreset[] = [
 		id: 'watercolor-bestiary',
 		name: 'Watercolor Bestiary',
 		basePrompt:
-			'watercolor fantasy bestiary creature, centered full body, soft paper texture, readable silhouette, white background, printable tabletop RPG asset',
+			'watercolor fantasy bestiary creature, full body, front-facing, standing pose, centered single creature, soft paper texture, readable silhouette, white background, paper miniature art, no base',
 		negativePrompt:
-			'blurry, low quality, cropped, text, watermark, signature, heavy background, multiple creatures, harsh digital render',
-		width: 640,
-		height: 640,
+			'blurry, low quality, cropped, text, watermark, signature, heavy background, multiple creatures, harsh digital render, circular token, pedestal, base, shadow platform',
+		width: 512,
+		height: 768,
 		steps: 22,
 		cfg: 6.5
 	},
@@ -82,9 +81,9 @@ export const stylePresets: StylePreset[] = [
 		id: 'paper-miniature',
 		name: 'Paper Miniature',
 		basePrompt:
-			'front-facing paper miniature creature, full body, clean cutout silhouette, bright readable colors, white background, printable standee art',
+			'front-facing paper miniature creature art, full body, standing pose, centered single creature, clean cutout silhouette, bright readable colors, white background, no base, no border',
 		negativePrompt:
-			'blurry, low quality, cropped, text, watermark, signature, complex background, multiple creatures, side view, top-down view',
+			'blurry, low quality, cropped, text, watermark, signature, complex background, multiple creatures, side view, top-down view, circular token, pedestal, base, shadow platform',
 		width: 512,
 		height: 768,
 		steps: 24,
@@ -96,11 +95,6 @@ export function getStylePreset(id: string) {
 	return stylePresets.find((preset) => preset.id === id) ?? stylePresets[0];
 }
 
-export function buildCreaturePrompt(description: string, preset: StylePreset, format: CreatureFormat) {
-	const formatPrompt =
-		format === 'round-token'
-			? 'single creature centered for a round token, no border, no shadow'
-			: 'single creature centered for a foldable paper standee, full body, symmetrical pose';
-
-	return `${description}, ${formatPrompt}, ${preset.basePrompt}`;
+export function buildCreaturePrompt(description: string, preset: StylePreset, _format: CreatureFormat) {
+	return `${description}, single creature only, full body visible from head to feet, front view, symmetrical standing pose, white background, ${preset.basePrompt}`;
 }

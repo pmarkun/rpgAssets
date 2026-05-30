@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { creatureFormats, creatureSizes } from '$lib/creatures';
+	import { creatureFormats, creatureSizes, type CreatureFormat } from '$lib/creatures';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
-	let selected = $state<string[]>([]);
 
-	const printHref = $derived(`/print?${selected.map((id) => `id=${encodeURIComponent(id)}`).join('&')}`);
+	function formatLabel(format: string) {
+		return creatureFormats[format as CreatureFormat]?.label ?? creatureFormats['paper-mini'].label;
+	}
 </script>
 
 <svelte:head>
@@ -22,13 +23,10 @@
 			<p class="eyebrow">Print and play local</p>
 			<h1>Crie criaturas prontas para imprimir</h1>
 			<p>
-				Gere tokens e standees com estilo, seed, prompt e dimensoes salvos para repetir o
-				resultado depois.
+				Gere a arte da criatura no ComfyUI e monte paper minis tradicionais em A4 com dobra,
+				verso rotacionado, quantidade e linhas de corte.
 			</p>
 		</div>
-		<a class="print" class:disabled={selected.length === 0} href={selected.length ? printHref : undefined}>
-			Exportar A4 ({selected.length})
-		</a>
 	</section>
 
 	<section class="grid">
@@ -54,10 +52,10 @@
 
 			<div class="fields">
 				<label>
-					Tamanho
+					Tamanho fisico
 					<select name="size">
 						{#each Object.entries(creatureSizes) as [value, size]}
-							<option value={value}>{size.label} ({size.printMm}mm)</option>
+							<option value={value}>{size.label}</option>
 						{/each}
 					</select>
 				</label>
@@ -87,11 +85,19 @@
 			</label>
 
 			<button>Gerar no ComfyUI</button>
-			<p class="hint">Use `COMFYUI_URL` e `COMFYUI_CHECKPOINT` para apontar para sua instalacao local.</p>
+			<p class="hint">O ComfyUI gera apenas a arte frontal. A folha imprimivel e montada pelo app.</p>
 		</form>
 
 		<section class="gallery">
-			<h2>Galeria</h2>
+			<form id="print-form" method="GET" action="/print"></form>
+			<div class="gallery-head">
+				<h2>Galeria</h2>
+				<label class="nameplate">
+					<input form="print-form" type="checkbox" name="nameplates" checked />
+					Nameplate
+				</label>
+				<button form="print-form" class="print">Montar folha A4</button>
+			</div>
 			{#if data.assets.length === 0}
 				<div class="empty">Nenhuma criatura gerada ainda.</div>
 			{:else}
@@ -100,12 +106,18 @@
 						<article class="card">
 							<img src={`/asset-images/${asset.id}`} alt={asset.name} />
 							<div class="card-body">
-								<label class="select">
-									<input type="checkbox" bind:group={selected} value={asset.id} />
-									Selecionar para A4
-								</label>
+								<div class="print-controls">
+									<label class="select">
+										<input form="print-form" type="checkbox" name="id" value={asset.id} />
+										Selecionar
+									</label>
+									<label class="qty">
+										Qtd.
+										<input form="print-form" type="number" name={`qty-${asset.id}`} min="1" max="99" value="1" />
+									</label>
+								</div>
 								<h3>{asset.name}</h3>
-								<p>{creatureSizes[asset.size].label} · {creatureFormats[asset.format].label}</p>
+								<p>{creatureSizes[asset.size].label} · {formatLabel(asset.format)}</p>
 								<details>
 									<summary>Prompt e seed</summary>
 									<code>seed: {asset.seed}</code>
@@ -248,11 +260,6 @@
 		width: 100%;
 	}
 
-	.print.disabled {
-		pointer-events: none;
-		opacity: 0.45;
-	}
-
 	.danger {
 		margin-top: 10px;
 		padding: 8px 12px;
@@ -295,15 +302,61 @@
 		padding: 16px;
 	}
 
+	.gallery-head {
+		display: grid;
+		grid-template-columns: 1fr auto auto;
+		gap: 12px;
+		align-items: center;
+		margin-bottom: 18px;
+	}
+
+	.gallery-head h2 {
+		margin-bottom: 0;
+	}
+
+	.nameplate {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+		font-size: 0.9rem;
+	}
+
+	.nameplate input {
+		width: auto;
+	}
+
+	.gallery-head .print {
+		width: auto;
+	}
+
+	.print-controls {
+		display: grid;
+		grid-template-columns: 1fr 82px;
+		gap: 12px;
+		align-items: end;
+		margin-bottom: 12px;
+	}
+
 	.select {
 		display: flex;
 		align-items: center;
 		gap: 8px;
+		margin-bottom: 0;
 		font-size: 0.88rem;
 	}
 
 	.select input {
 		width: auto;
+	}
+
+	.qty {
+		margin-bottom: 0;
+		font-size: 0.82rem;
+	}
+
+	.qty input {
+		padding: 8px;
 	}
 
 	details {
@@ -322,8 +375,8 @@
 			display: block;
 		}
 
-		.print {
-			margin-top: 18px;
+		.gallery-head {
+			grid-template-columns: 1fr;
 		}
 
 		.panel {
