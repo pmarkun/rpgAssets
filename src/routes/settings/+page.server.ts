@@ -15,7 +15,7 @@ export const load: PageServerLoad = async () => ({
 });
 
 export const actions: Actions = {
-		saveSettings: async ({ request }) => {
+	saveSettings: async ({ request }) => {
 		const data = await request.formData();
 		const comfyUrl = String(data.get('comfyUrl') ?? '').trim();
 		const checkpoint = String(data.get('checkpoint') ?? '').trim();

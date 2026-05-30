@@ -86,7 +86,7 @@
           export PNPM_HOME="$PWD/.pnpm-home"
           export PATH="$PNPM_HOME:$PATH"
           export COMFYUI_URL="''${COMFYUI_URL:-http://127.0.0.1:8188}"
-          export COMFYUI_CHECKPOINT="''${COMFYUI_CHECKPOINT:-dreamshaper-8.safetensors}"
+          export COMFYUI_CHECKPOINT="''${COMFYUI_CHECKPOINT:-v1-5-pruned-emaonly.safetensors}"
         '';
       };
     };
