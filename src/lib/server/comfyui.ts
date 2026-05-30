@@ -9,7 +9,7 @@ type HistoryResponse = Record<
 >;
 
 const comfyUrl = process.env.COMFYUI_URL ?? 'http://127.0.0.1:8188';
-const checkpoint = process.env.COMFYUI_CHECKPOINT ?? 'v1-5-pruned-emaonly.ckpt';
+const checkpoint = process.env.COMFYUI_CHECKPOINT ?? 'dreamshaper-8.safetensors';
 
 function workflow(prompt: string, negativePrompt: string, preset: StylePreset, seed: number) {
 	return {

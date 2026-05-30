@@ -49,9 +49,9 @@ export const stylePresets: StylePreset[] = [
 			'black ink fantasy bestiary illustration, clean silhouette, white background, printable tabletop RPG asset, consistent old school line art style',
 		negativePrompt:
 			'blurry, low quality, cropped, text, watermark, signature, frame, background scenery, multiple creatures, photorealistic',
-		width: 768,
-		height: 768,
-		steps: 24,
+		width: 640,
+		height: 640,
+		steps: 22,
 		cfg: 7
 	},
 	{
@@ -61,9 +61,9 @@ export const stylePresets: StylePreset[] = [
 			'dark fantasy creature token art, centered full body, dramatic painterly rendering, transparent-feeling plain background, printable tabletop RPG asset',
 		negativePrompt:
 			'blurry, low quality, cropped, text, watermark, signature, complex background, multiple creatures, UI, border',
-		width: 768,
-		height: 768,
-		steps: 28,
+		width: 640,
+		height: 640,
+		steps: 24,
 		cfg: 7.5
 	},
 	{
@@ -73,9 +73,9 @@ export const stylePresets: StylePreset[] = [
 			'watercolor fantasy bestiary creature, centered full body, soft paper texture, readable silhouette, white background, printable tabletop RPG asset',
 		negativePrompt:
 			'blurry, low quality, cropped, text, watermark, signature, heavy background, multiple creatures, harsh digital render',
-		width: 768,
-		height: 768,
-		steps: 24,
+		width: 640,
+		height: 640,
+		steps: 22,
 		cfg: 6.5
 	},
 	{
@@ -85,9 +85,9 @@ export const stylePresets: StylePreset[] = [
 			'front-facing paper miniature creature, full body, clean cutout silhouette, bright readable colors, white background, printable standee art',
 		negativePrompt:
 			'blurry, low quality, cropped, text, watermark, signature, complex background, multiple creatures, side view, top-down view',
-		width: 768,
-		height: 1024,
-		steps: 26,
+		width: 512,
+		height: 768,
+		steps: 24,
 		cfg: 7
 	}
 ];
