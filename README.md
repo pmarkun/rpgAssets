@@ -33,6 +33,15 @@ nix develop
 rpgassets-comfyui
 ```
 
+Optional VRAM mode arguments can be passed through `RPGASSETS_COMFY_ARGS`:
+
+```sh
+RPGASSETS_COMFY_ARGS="--lowvram" rpgassets-comfyui
+RPGASSETS_COMFY_ARGS="--highvram" rpgassets-comfyui
+```
+
+`--highvram` tries to keep more model data loaded, but can fail on 6 GB GPUs. `--lowvram` is safer but may unload more aggressively.
+
 The default checkpoint expected by the app is:
 
 ```sh

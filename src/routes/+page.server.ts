@@ -37,7 +37,7 @@ export const actions: Actions = {
 		const prompt = buildCreaturePrompt(description, preset, format);
 
 		try {
-			const image = await generateCreatureImage(prompt, preset.negativePrompt, preset, seed, settings.checkpoint);
+			const image = await generateCreatureImage(settings.comfyUrl, prompt, preset.negativePrompt, preset, seed, settings.checkpoint);
 			const id = crypto.randomUUID();
 			await saveAsset(
 				{

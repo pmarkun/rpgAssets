@@ -8,7 +8,6 @@ type HistoryResponse = Record<
 	}
 >;
 
-const comfyUrl = process.env.COMFYUI_URL ?? 'http://127.0.0.1:8188';
 function workflow(prompt: string, negativePrompt: string, preset: StylePreset, seed: number, checkpoint: string) {
 	return {
 		'3': {
@@ -57,7 +56,14 @@ async function sleep(ms: number) {
 	await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function generateCreatureImage(prompt: string, negativePrompt: string, preset: StylePreset, seed: number, checkpoint: string) {
+export async function generateCreatureImage(
+	comfyUrl: string,
+	prompt: string,
+	negativePrompt: string,
+	preset: StylePreset,
+	seed: number,
+	checkpoint: string
+) {
 	const queueResponse = await fetch(`${comfyUrl}/prompt`, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },

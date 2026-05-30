@@ -53,7 +53,12 @@
             touch "$REQ_STAMP"
           fi
 
-          exec "$VENV/bin/python" "$COMFY_ROOT/main.py" --listen 127.0.0.1 --port 8188 "$@"
+          extra_args=()
+          if [ -n "''${RPGASSETS_COMFY_ARGS:-}" ]; then
+            read -r -a extra_args <<< "''${RPGASSETS_COMFY_ARGS}"
+          fi
+
+          exec "$VENV/bin/python" "$COMFY_ROOT/main.py" --listen 127.0.0.1 --port 8188 "''${extra_args[@]}" "$@"
         '';
       };
     in
