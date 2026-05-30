@@ -46,9 +46,14 @@ async function ensureSettingsStorage() {
 export async function listStylePresets(): Promise<StylePreset[]> {
 	await ensureSettingsStorage();
 	const styles = JSON.parse(await readFile(stylesPath, 'utf8')) as StylePreset[];
-	const merged = new Map(defaultStylePresets.map((style) => [style.id, style]));
+	const merged = new Map(styles.map((style) => [style.id, style]));
 	for (const style of styles) {
 		merged.set(style.id, style);
+	}
+	for (const style of defaultStylePresets) {
+		if (!merged.has(style.id) || ['printableheroes-paper-mini', 'dnd-fantasy', 'kawaii', 'sci-fi'].includes(style.id)) {
+			merged.set(style.id, style);
+		}
 	}
 	return [...merged.values()];
 }
@@ -110,6 +115,7 @@ export function parseStylePreset(data: FormData): StylePreset {
 	return {
 		id,
 		name,
+		promptMode: data.get('promptMode') === 'printableheroes' ? 'printableheroes' : 'generic',
 		basePrompt: String(data.get('basePrompt') ?? '').trim(),
 		negativePrompt: String(data.get('negativePrompt') ?? '').trim(),
 		width: Number(data.get('width') ?? 512),

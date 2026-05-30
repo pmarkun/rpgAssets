@@ -88,6 +88,7 @@
 				<form class="style-card new" method="POST" action="?/saveStyle">
 					<h3>Novo estilo</h3>
 					<input type="hidden" name="id" />
+					<input type="hidden" name="promptMode" value="generic" />
 					<label>Nome<input name="name" placeholder="Dark Fairy Tale" required /></label>
 					<label>Prompt base<textarea name="basePrompt" required></textarea></label>
 					<label>Negative prompt<textarea name="negativePrompt" required></textarea></label>
@@ -120,6 +121,7 @@
 					<form class="style-card" method="POST" action="?/saveStyle">
 						<h3>{style.name}</h3>
 						<input type="hidden" name="id" value={style.id} />
+						<input type="hidden" name="promptMode" value={style.promptMode ?? 'generic'} />
 						<label>Nome<input name="name" value={style.name} required /></label>
 						<label>Prompt base<textarea name="basePrompt" required>{style.basePrompt}</textarea></label>
 						<label>Negative prompt<textarea name="negativePrompt" required>{style.negativePrompt}</textarea></label>

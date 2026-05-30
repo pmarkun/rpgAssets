@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { buildCreaturePrompt, type CreatureFormat, type CreatureSize } from '$lib/creatures';
 import { generateCreatureImage } from '$lib/server/comfyui';
+import { listPromptLibrary } from '$lib/server/prompt-library';
 import { getStylePreset, listStylePresets, loadSettings } from '$lib/server/settings';
 import { assetImagePath, deleteAsset, listAssets, saveAsset } from '$lib/server/storage';
 import type { Actions, PageServerLoad } from './$types';
@@ -10,6 +11,7 @@ export const load: PageServerLoad = async () => {
 	return {
 		assets: await listAssets(),
 		stylePresets: await listStylePresets(),
+		promptLibrary: await listPromptLibrary(),
 		settings
 	};
 };

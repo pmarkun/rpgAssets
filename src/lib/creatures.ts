@@ -4,6 +4,7 @@ export type CreatureFormat = 'paper-mini';
 export type StylePreset = {
 	id: string;
 	name: string;
+	promptMode?: 'generic' | 'printableheroes';
 	basePrompt: string;
 	negativePrompt: string;
 	width: number;
@@ -46,8 +47,9 @@ export const defaultStylePresets: StylePreset[] = [
 	{
 		id: 'printableheroes-paper-mini',
 		name: 'PrintableHeroes Paper Mini',
+		promptMode: 'printableheroes',
 		basePrompt:
-			'papermini, printableheroes, a character portrait of the creature, fantasy art, standing on plain ground, by Brom, white background, full body, centered single creature',
+			'printableheroes, standing on plain ground, Brom, 2 d game art, a character portrait, fantasy art, white background',
 		negativePrompt:
 			'gradient background, gray background, colorful background, patterned background, sepia background, oversaturated, low quality, worst quality, cropped, token, circle frame, multiple creatures',
 		width: 512,
@@ -59,39 +61,48 @@ export const defaultStylePresets: StylePreset[] = [
 	},
 	{
 		id: 'dnd-fantasy',
-		name: 'D&D Fantasy',
+		name: 'PrintableHeroes D&D',
+		promptMode: 'printableheroes',
 		basePrompt:
-			'Dungeons and Dragons inspired fantasy monster illustration, heroic tabletop RPG bestiary art, full body, front-facing, standing pose, centered single creature, readable silhouette, white background, paper miniature art, no base, no pedestal, no border',
+			'printableheroes, Dungeons and Dragons monster, standing on rocky ground, Brom, 2 d game art, a character portrait, fantasy art, white background',
 		negativePrompt:
-			'blurry, low quality, cropped, text, watermark, signature, frame, background scenery, multiple creatures, circular token, pedestal, base, shadow platform, nameplate, UI',
+			'gradient background, gray background, colorful background, patterned background, sepia background, oversaturated, low quality, worst quality, cropped, token, circle frame, multiple creatures, modern clothes, sci-fi',
 		width: 512,
-		height: 768,
-		steps: 24,
-		cfg: 7.5
+		height: 512,
+		steps: 20,
+		cfg: 7,
+		loraName: 'printableheroes-paperminis-v1-3.safetensors',
+		loraStrength: 0.8
 	},
 	{
 		id: 'kawaii',
-		name: 'Kawaii',
+		name: 'PrintableHeroes Kawaii',
+		promptMode: 'printableheroes',
 		basePrompt:
-			'kawaii chibi fantasy creature, cute rounded shapes, colorful sticker-like paper miniature art, full body, front-facing, standing pose, centered single character, clean white background, no base, no pedestal, no border',
+			'printableheroes, cute friendly small round fantasy creature, adorable chibi proportions, standing on grassy ground, colorful 2 d game art, a character portrait, fantasy art, white background',
 		negativePrompt:
-			'blurry, low quality, cropped, text, watermark, signature, complex background, multiple creatures, realistic horror, circular token, pedestal, base, shadow platform, nameplate, UI',
+			'gradient background, gray background, colorful background, patterned background, sepia background, oversaturated, low quality, worst quality, cropped, token, circle frame, multiple creatures, realistic, horror, scary',
 		width: 512,
-		height: 768,
+		height: 512,
 		steps: 22,
-		cfg: 7
+		cfg: 7,
+		loraName: 'printableheroes-paperminis-v1-3.safetensors',
+		loraStrength: 0.75
 	},
 	{
 		id: 'sci-fi',
-		name: 'Sci-Fi',
+		name: 'PrintableHeroes Sci-Fi',
+		promptMode: 'printableheroes',
 		basePrompt:
-			'science fiction tabletop miniature character, alien creature or armored robot, clean concept art, full body, front-facing, standing pose, centered single character, white background, paper miniature art, no base, no pedestal, no border',
+			'printableheroes, science fiction paper miniature character, alien creature or armored robot, standing on metal floor, 2 d game art, a character portrait, sci-fi fantasy art, white background',
 		negativePrompt:
-			'blurry, low quality, cropped, text, watermark, signature, starship background, multiple creatures, circular token, pedestal, base, shadow platform, nameplate, UI',
+			'gradient background, gray background, colorful background, patterned background, sepia background, oversaturated, low quality, worst quality, cropped, token, circle frame, multiple creatures, photorealistic, spaceship background',
 		width: 512,
-		height: 768,
+		height: 512,
 		steps: 24,
-		cfg: 7.5
+		cfg: 7,
+		loraName: 'printableheroes-paperminis-v1-3.safetensors',
+		loraStrength: 0.75
 	},
 	{
 		id: 'pixel-art',
@@ -114,5 +125,11 @@ export function getStylePreset(id: string) {
 export const stylePresets = defaultStylePresets;
 
 export function buildCreaturePrompt(description: string, preset: StylePreset, _format: CreatureFormat) {
+	if (preset.promptMode === 'printableheroes') {
+		const trimmed = description.trim();
+		const prompt = trimmed.toLowerCase().startsWith('papermini,') ? trimmed : `papermini, ${trimmed}`;
+		return `${prompt}, ${preset.basePrompt}`;
+	}
+
 	return `${preset.basePrompt}, ${description}, single creature only, full body visible from head to feet, front view, symmetrical standing pose, white background`;
 }

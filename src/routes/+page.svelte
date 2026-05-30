@@ -3,9 +3,34 @@
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	let name = $state('');
+	let description = $state('');
+	let lastSuggestedPrompt = $state('');
+	let selectedPromptName = $state('');
+
+	const promptSuggestions = $derived.by(() => {
+		const query = name.trim().toLowerCase();
+		if (query.length < 2) return [];
+		return data.promptLibrary
+			.filter((entry) => entry.name.toLowerCase().includes(query) || entry.prompt.toLowerCase().includes(query))
+			.slice(0, 6);
+	});
 
 	function formatLabel(format: string) {
 		return creatureFormats[format as CreatureFormat]?.label ?? creatureFormats['paper-mini'].label;
+	}
+
+	function usePromptSuggestion(prompt: string, promptName: string) {
+		description = prompt;
+		lastSuggestedPrompt = prompt;
+		selectedPromptName = promptName;
+	}
+
+	function maybeUseBestPrompt() {
+		const [suggestion] = promptSuggestions;
+		if (!suggestion) return;
+		if (description.trim() && description !== lastSuggestedPrompt) return;
+		usePromptSuggestion(suggestion.prompt, suggestion.name);
 	}
 </script>
 
@@ -39,17 +64,30 @@
 
 			<label>
 				Nome
-				<input name="name" placeholder="Lobo fungico" required />
+				<input bind:value={name} oninput={maybeUseBestPrompt} name="name" placeholder="Goblin - Warrior" required />
 			</label>
+			{#if promptSuggestions.length > 0}
+				<div class="prompt-suggestions">
+					{#each promptSuggestions as suggestion}
+						<button type="button" class:active={suggestion.name === selectedPromptName} onclick={() => usePromptSuggestion(suggestion.prompt, suggestion.name)}>
+							{suggestion.name}
+						</button>
+					{/each}
+				</div>
+			{/if}
 
 			<label>
 				Descricao visual
 				<textarea
+					bind:value={description}
 					name="description"
-					placeholder="Um lobo magro coberto por cogumelos luminosos, olhos vazios, patas longas"
+					placeholder="Digite um prompt ou comece pelo nome para carregar um prompt da biblioteca"
 					required
 				></textarea>
 			</label>
+			{#if selectedPromptName}
+				<p class="hint">Prompt carregado de: {selectedPromptName}</p>
+			{/if}
 
 			<div class="fields">
 				<label>
@@ -284,6 +322,27 @@
 		margin: 12px 0 0;
 		font-size: 0.9rem;
 		color: #776250;
+	}
+
+	.prompt-suggestions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin: -4px 0 14px;
+	}
+
+	.prompt-suggestions button {
+		width: auto;
+		padding: 7px 10px;
+		border: 1px solid #cdb892;
+		color: #56352d;
+		background: #fffdf7;
+		font-size: 0.82rem;
+	}
+
+	.prompt-suggestions button.active {
+		color: #fffaf0;
+		background: #7d351d;
 	}
 
 	.cards {
